@@ -1,0 +1,22 @@
+# Rust / Tauri build artifacts
+/src-tauri/target/
+/src-tauri/gen/android/app/build/
+/src-tauri/gen/android/build/
+/src-tauri/gen/android/.gradle/
+/src-tauri/gen/android/local.properties
+*.apk
+*.aab
+*.so
+
+# Local secrets & sessions
+.env
+.env.*
+*.session
+*.session-journal
+*.sqlite
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
