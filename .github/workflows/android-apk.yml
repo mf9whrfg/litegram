@@ -90,10 +90,31 @@ jobs:
             cargo tauri android build --apk --target aarch64
           fi
 
-      - name: Collect APK artifact
+      - name: Collect and sign APK artifact
         run: |
           mkdir -p dist-apk
-          find src-tauri/gen/android/app/build/outputs/apk -name "*.apk" -exec cp {} dist-apk/ \;
+          UNSIGNED_APK=$(find src-tauri/gen/android/app/build/outputs/apk -name "*.apk" | head -n 1)
+          echo "Found APK: $UNSIGNED_APK"
+
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/34.0.0"
+          keytool -genkeypair -v \
+            -keystore litegram-release.jks \
+            -storepass litegram123 \
+            -keypass litegram123 \
+            -alias litegram \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=LiteGram, OU=Mobile, O=LiteGram, L=Net, S=Net, C=US"
+
+          "$BUILD_TOOLS/zipalign" -f -p 4 "$UNSIGNED_APK" dist-apk/LiteGram-aligned.apk
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks litegram-release.jks \
+            --ks-pass pass:litegram123 \
+            --key-pass pass:litegram123 \
+            --ks-key-alias litegram \
+            --out dist-apk/LiteGram-signed.apk \
+            dist-apk/LiteGram-aligned.apk
+          rm -f dist-apk/LiteGram-aligned.apk litegram-release.jks
+          "$BUILD_TOOLS/apksigner" verify --verbose dist-apk/LiteGram-signed.apk
           ls -lh dist-apk/
 
       - name: Upload APK artifact
