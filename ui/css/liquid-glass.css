@@ -1157,8 +1157,38 @@ input, textarea { user-select: text; }
 }
 [data-theme="light"] .copy-code { background: rgba(15, 25, 45, 0.06); }
 
-/* Mobile single-pane mode (like Telegram-Android!) using 08-page-side-by-side */
+/* Mobile single-pane mode + 60 FPS GPU optimization + Android status-bar safe area */
 @media (max-width: 780px) {
+  :root {
+    --safe-top: max(env(safe-area-inset-top), 28px);
+    --safe-bottom: max(env(safe-area-inset-bottom), 10px);
+    --glass-blur: blur(12px) saturate(140%);
+    --glass-blur-heavy: blur(16px) saturate(150%);
+    --page-blur: 0px;
+  }
+  /* Static radial-gradient ambient background (zero GPU blur/animation cost on mobile) */
+  .orb { display: none; }
+  .ambient-bg {
+    background:
+      radial-gradient(90% 45% at 15% 10%, var(--orb-1), transparent 65%),
+      radial-gradient(85% 45% at 88% 90%, var(--orb-2), transparent 65%),
+      radial-gradient(70% 40% at 50% 48%, var(--orb-3), transparent 70%),
+      var(--bg-base);
+  }
+  /* Disable per-bubble backdrop-filter in scrolling list — biggest FPS win on Android */
+  .msg-bubble {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: rgba(34, 42, 64, 0.86);
+  }
+  .msg-bubble.out {
+    background: linear-gradient(135deg, rgba(10, 132, 255, 0.94), rgba(66, 108, 245, 0.92));
+  }
+  [data-theme="light"] .msg-bubble.in {
+    background: rgba(255, 255, 255, 0.90);
+  }
+  .msg-row-inner, .chat-item { contain: layout style; }
+
   .app-shell {
     display: block;
     padding: 0;
@@ -1171,32 +1201,53 @@ input, textarea { user-select: text; }
     border-radius: 0;
     border: 0;
     box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: transparent;
+  }
+  .sidebar-pane {
+    padding-top: var(--safe-top);
+  }
+  .chat-header-wrap {
+    top: calc(var(--safe-top) + 8px);
+  }
+  .chat-banners {
+    top: calc(var(--safe-top) + 68px);
+  }
+  .messages-scroll {
+    padding-top: calc(var(--safe-top) + 132px);
+    padding-bottom: calc(var(--safe-bottom) + 114px);
+  }
+  .messages-scroll.no-banner {
+    padding-top: calc(var(--safe-top) + 80px);
+  }
+  .floating-nav-wrap {
+    bottom: calc(var(--safe-bottom) + 8px);
+  }
+  .composer-area {
+    bottom: calc(var(--safe-bottom) + 8px);
   }
   .app-shell[data-page="1"] .sidebar-pane {
     opacity: 1;
     transform: translateX(0);
-    filter: blur(0);
     pointer-events: auto;
     z-index: 2;
   }
   .app-shell[data-page="1"] .chat-pane {
     opacity: 0;
     transform: translateX(var(--page-slide-distance));
-    filter: blur(var(--page-blur));
     pointer-events: none;
     z-index: 1;
   }
   .app-shell[data-page="2"] .sidebar-pane {
     opacity: 0;
     transform: translateX(calc(var(--page-slide-distance) * -1));
-    filter: blur(var(--page-blur));
     pointer-events: none;
     z-index: 1;
   }
   .app-shell[data-page="2"] .chat-pane {
     opacity: 1;
     transform: translateX(0);
-    filter: blur(0);
     pointer-events: auto;
     z-index: 2;
   }
